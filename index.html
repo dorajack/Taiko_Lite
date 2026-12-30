@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>TaikoLite</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TaikoLite">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; background: #000; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(#3a1d10, #000); color: #fff; font: 20px "Yu Gothic UI", "Meiryo", sans-serif; z-index: 5; }
+  #boot h1 { margin: 0; font-size: 64px; letter-spacing: 2px; color: #fff; text-shadow: 0 0 6px #e0482a, 0 0 2px #000; }
+  html.nocur, html.nocur * { cursor: none !important; }
+  #boot button { font: inherit; font-size: 22px; padding: 12px 34px; border-radius: 999px; border: 3px solid #fff; background: #e0482a; color: #fff; cursor: pointer; }
+  #boot button.sub { background: transparent; font-size: 17px; padding: 8px 22px; border-width: 2px; }
+  #bootMsg { min-height: 1.5em; opacity: .9; text-align: center; white-space: pre-line; }
+  #help { position: fixed; bottom: 10px; opacity: .55; font-size: 14px; }
+  #renewMsg { position: fixed; left: 50%; top: 22px; transform: translate(-50%, -90px); opacity: 0; transition: .3s; z-index: 7; pointer-events: none; background: #fff6e6; color: #5a2a10; border: 4px solid #e0482a; border-radius: 999px; padding: 10px 30px; font: bold 20px "Yu Gothic UI", "Meiryo", sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  #renewMsg.on { transform: translate(-50%, 0); opacity: 1; }
+  #settings { position: fixed; left: 0; top: 0; bottom: 0; width: min(440px, 92vw); transform: translateX(-105%); transition: transform .22s cubic-bezier(.2,.9,.3,1.15); z-index: 6;
+    background: linear-gradient(#fff8ec, #ffeccc); border-right: 5px solid #e0482a; box-shadow: 6px 0 22px rgba(0,0,0,.45); font: 17px "Yu Gothic UI", "Meiryo", sans-serif; color: #3a1a10; display: flex; flex-direction: column; }
+  #settings.open { transform: none; }
+  #settings .hd { background: #e0482a; color: #fff; padding: 14px 20px; font-size: 26px; font-weight: bold; letter-spacing: 2px; text-shadow: 0 2px 0 #8a2010; }
+  #setBody { overflow-y: auto; padding: 6px 14px 14px; flex: 1; }
+  #settings h3 { margin: 14px 4px 6px; font-size: 15px; color: #c04020; border-bottom: 2px dashed #f0b090; padding-bottom: 3px; }
+  #settings .row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; margin: 3px 0; background: rgba(255,255,255,.7); border: 2px solid transparent; }
+  #settings .row.key label { width: 118px; } #settings .row.key .ar { width: auto; padding: 0 9px; font-weight: bold; font-size: 13px; flex: none; }
+  #settings .val.wait { color: #d2401e; animation: kw .7s infinite alternate; } #settings .val.ng { color: #c0392b; font-size: 12px; white-space: normal; line-height: 1.25; } @keyframes kw { to { opacity: .35; } }
+  #settings .row.sel { border-color: #ffb400; background: #fff6c8; }
+  #settings label { width: 128px; font-size: 16px; flex: none; font-weight: bold; }
+  #settings label small { display: block; font-size: 11px; font-weight: normal; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #settings .row.fold { cursor: pointer; margin-top: 12px; background: #ffe3cc; } #settings .row.fold.sel { background: #fff6c8; } #settings .row.fold.on { margin-bottom: 0; } #settings .fold b { font-size: 16px; } #settings .fold .tri { width: 18px; color: #e0482a; font-size: 14px; flex: none; } #settings .fold .val { text-align: right; font-size: 13px; opacity: .65; }
+  #settings .foldBody { display: none; margin: 0 0 10px 12px; padding: 4px 0 4px 8px; border-left: 3px solid #f0b090; } #settings .foldBody.on { display: block; } #settings .foldBody h3 { margin-top: 8px; font-size: 14px; }
+  #settings .tnNote { font-size: 13px; margin: 2px 6px 6px; opacity: .8; }
+  #settings .val { flex: 1; text-align: center; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #settings .ar { border: none; background: #e0482a; color: #fff; border-radius: 8px; width: 34px; height: 30px; cursor: pointer; font-size: 14px; }
+  #settings input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 5px 8px; border: 2px solid #e8c8a0; border-radius: 8px; }
+  #settings input[type=range] { flex: 1; accent-color: #e0482a; }
+  #settings .num { width: 64px; text-align: right; font-weight: bold; }
+  #settings .row.btn { padding: 4px 6px; }
+  #settings .row.btn .big { flex: 1; font: inherit; font-weight: bold; font-size: 17px; padding: 8px; border-radius: 9px; border: none; cursor: pointer; color: #fff; background: #8a8a8a; }
+  #settings .row.btn.quit .big { background: #c0392b; }
+  #settings .row.btn.close .big { background: #e0482a; }
+  #settings .ft { padding: 8px 16px; font-size: 13px; opacity: .7; border-top: 1px solid #f0c8a0; }
+  #search { position: fixed; inset: 4vh 6vw; z-index: 7; display: none; flex-direction: column; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(#fff8ec, #ffeccc); border: 5px solid #e0482a; box-shadow: 0 10px 40px rgba(0,0,0,.55); font: 19px "Yu Gothic UI", "Meiryo", sans-serif; color: #3a1a10; }
+  #search.open { display: flex; }
+  #search .hd { background: #e0482a; color: #fff; padding: 12px 22px; font-size: 26px; font-weight: bold; letter-spacing: 2px; text-shadow: 0 2px 0 #8a2010; display: flex; align-items: baseline; gap: 18px; }
+  #search .hd .cnt { font-size: 16px; letter-spacing: 0; font-weight: normal; opacity: .9; }
+  #search .bd { flex: 1; display: grid; grid-template-columns: 380px 1fr; min-height: 0; }
+  #search .side { padding: 14px 16px; overflow-y: auto; border-right: 2px dashed #f0b090; display: flex; flex-direction: column; gap: 12px; }
+  #search input[type=text] { font: inherit; padding: 9px 12px; border: 3px solid #e8c8a0; border-radius: 10px; width: 100%; box-sizing: border-box; }
+  #search input:focus, #search select:focus { outline: none; border-color: #e0482a; }
+  #search .grp b { display: block; color: #c04020; font-size: 15px; margin-bottom: 4px; }
+  #search .grp small { display: block; font-size: 12px; opacity: .65; margin-top: 3px; }
+  #search .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  #search .chip { padding: 4px 12px; border-radius: 999px; border: 2px solid #e8c8a0; background: #fff; cursor: pointer; user-select: none; font-size: 15px; }
+  #search .chip.on { background: #e0482a; border-color: #e0482a; color: #fff; }
+  #search select, #search input[type=number] { font: inherit; padding: 5px 8px; border: 2px solid #e8c8a0; border-radius: 8px; background: #fff; }
+  #search input[type=number] { width: 90px; }
+  #search .rng { display: flex; align-items: center; gap: 8px; }
+  #search .btns { display: flex; gap: 8px; margin-top: 4px; }
+  #search .btns button { flex: 1; font: inherit; font-weight: bold; padding: 9px; border-radius: 10px; border: none; cursor: pointer; background: #8a8a8a; color: #fff; }
+  #search .btns button.main { background: #e0482a; }
+  #search .list { overflow-y: auto; padding: 10px 14px; }
+  #search .it { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; padding: 8px 12px; border-radius: 10px; margin: 3px 0; background: rgba(255,255,255,.75); border: 2px solid transparent; cursor: pointer; }
+  #search .it:hover { border-color: #f0c8a0; }
+  #search .it.sel { border-color: #ffb400; background: #fff6c8; }
+  #search .it .t { font-weight: bold; font-size: 18px; }
+  #search .it .t small { font-weight: normal; font-size: 13px; opacity: .7; margin-left: 10px; }
+  #search .it .g { grid-column: 1; font-size: 13px; opacity: .65; }
+  #search .it .lvs { grid-column: 2; grid-row: 1 / 3; display: flex; gap: 4px; align-items: center; }
+  #search .lv { font-size: 13px; font-weight: bold; color: #fff; border-radius: 6px; padding: 2px 6px; min-width: 34px; text-align: center; }
+  #search .lv.c0 { background: #e8742a; } #search .lv.c1 { background: #6aae3a; } #search .lv.c2 { background: #3a8ad8; } #search .lv.c3 { background: #d8306a; } #search .lv.c4 { background: #7a3ad8; }
+  #search .lv.dim { opacity: .3; }
+  #search .more { text-align: center; padding: 16px; opacity: .7; }
+  #search .ft { padding: 8px 16px; font-size: 13px; opacity: .75; border-top: 1px solid #f0c8a0; }
+  .uiInput { position: fixed; z-index: 3; box-sizing: border-box; padding: 0 1em; border: 3px solid #3a2414; background: #fff; color: #2a1a10; font-family: "Yu Gothic UI", "Meiryo", sans-serif; }
+  .uiInput:focus { outline: 3px solid #ffb400; }
+</style>
+<link rel="manifest" href="manifest.json">
+<style>#boot{background:repeating-linear-gradient(115deg,#ffffff12 0 38px,#0000 38px 90px),linear-gradient(#6fd0ff,#8a6cf0)!important}#boot h1{color:#fff;-webkit-text-stroke:10px #2a1f4a;paint-order:stroke fill;text-shadow:none!important;font-weight:900}#bootMsg{background:#2a1f4acc;border-radius:16px;padding:8px 20px;line-height:1.6;font-weight:bold}#boot button{background:#ff5546!important;border:4px solid #2a1f4a!important;color:#fff;font-weight:bold}#boot button.sub{background:#fff!important;color:#2a1f4a}#boot #help{color:#fff;opacity:1!important}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<button id="bootSwitch" style="display:none;position:fixed;right:14px;bottom:12px;z-index:4;font:15px 'Yu Gothic UI',sans-serif;padding:6px 16px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;cursor:pointer"></button>
+<div id="settings"><div class="hd">設定</div><div id="setBody"></div><div class="ft">ドン: 下へ (いちばん下でとじる) / フチ・←→: かえる・▶ をひらく / キーはフチ左で変更、右で追加 / 文字は Enter かクリック / F1・Esc: とじる</div></div>
+<div id="renewMsg"></div>
+<div id="boot">
+  <h1>TaikoLite</h1>
+  <div id="bootMsg">準備中…</div>
+  <button id="bootBtn" style="display:none">クリックしてスタート</button>
+  <button id="bootPick" class="sub" style="display:none">フォルダを選ぶ</button>
+  <button id="bootOwn" class="sub" style="display:none">TaikoLite のフォルダから読む</button>
+  <div id="help">Esc / F3 でもどる、F1 で設定、F11 で全画面</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
