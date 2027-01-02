@@ -1,5 +1,5 @@
 /* TaikoAura iPhone 版: プログラムと内蔵スキンをおぼえておいて、ネットがなくても開けるようにする */
-const V = '585f625600', FILES = ["app.js", "icon-180.png", "icon-512.png", "index.html", "manifest.json", "ogg-vorbis-decoder.min.js", "pop.json", "pop.pak", "title_back.ogg", "title_bgm.ogg", "title_burst.ogg", "title_move.ogg", "title_ok.ogg", "title_start.ogg", "title_tab.ogg", "title_vanish.ogg"];
+const V = '5dfef4fa4e', FILES = ["app.js", "icon-180.png", "icon-512.png", "index.html", "manifest.json", "ogg-vorbis-decoder.min.js", "pop.json", "pop.pak", "title_back.ogg", "title_bgm.ogg", "title_burst.ogg", "title_move.ogg", "title_ok.ogg", "title_start.ogg", "title_tab.ogg", "title_vanish.ogg"];
 self.addEventListener('install', e => e.waitUntil(caches.open('tl-' + V).then(c => Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(f); return c.put(f, r); })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.startsWith('tl-') && k !== 'tl-' + V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
